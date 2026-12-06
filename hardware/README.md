@@ -1,14 +1,15 @@
 # GarStreamRx hardware contract
 
-`requirements.json` は GarStreamRx が必要とする装置・信号の宣言であり、特定ボードの
-GPIO offset や接続先を含みません。`bindings/luckfox-rk3506.json` が、その要件を
-Luckfox Lyra Plus の capability resource に接続します。`gar hw validate --json` は
-この二つと Target capability を照合し、pin conflict、driver/voltage不足、SPI bus/CSの
-重複および速度不足を配置前に報告します。
+`components.csv`と`connections.csv`が部品と配線、`gpio.csv`と`spi.csv`がアプリの実行設定、
+`interfaces.csv`がdriver・電気的条件の正本です。手書きJSONは持ちません。
+`gar hw validate --json`はCSVから`.gar/hardware-contract/`へJSONを導出し、Target capabilityと照合します。
 
-CSV は simulator 用の legacy device contract です。KY-040 は lines 20/21/22、ILI9341の
-DC/RST は lines 23/24 のままです。これは実機 binding（DC/RST=3/2、A/B/SW=8/9/10）と
-意図的に別で、実機の配線やmachine-local設定をartifactへ混ぜません。
+実機とシミュレータには同一CSVを同梱し、起動のたびに共通のprocessが直接読みます。
+`environment.csv`はアプリの変数名とCSV行・列への参照だけを持ち、番号を複写しません。
+GPIOは既存の実機契約のDC/RST=3/2、A/B/SW=8/9/10、SPIは既存実機起動値の10MHzに統一しました。
+仮想deviceは同じ番号・device pathを提供します。シミュレータ専用の番号表はありません。
+デバウンス0はsimulatorの起動processで指定します。明示した永続設定のoverrideは保持します。
+今回、実機の動作・電気的条件の追加評価は行っていません。
 
 ## KY-040の初期化パラメーター
 

@@ -1,0 +1,10 @@
+variable,table,name,field
+GAR_GPIO_CHIP,gpio,encoder_a,chip
+GAR_ENC_CLK_GPIO,gpio,encoder_a,line
+GAR_ENC_DT_GPIO,gpio,encoder_b,line
+GAR_ENC_SW_GPIO,gpio,encoder_sw,line
+GAR_ENC_DEBOUNCE_US,gpio,encoder_a,debounce_us
+GAR_LCD_DC_GPIO,gpio,lcd_dc,line
+GAR_LCD_RST_GPIO,gpio,lcd_rst,line
+GAR_SPI_DEVICE,spi,ili9341_lcd,dev
+GAR_SPI_MAX_HZ,spi,ili9341_lcd,max_speed_hz

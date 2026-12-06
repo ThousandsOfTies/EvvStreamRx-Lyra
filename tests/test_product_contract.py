@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import unittest
+import sys
 from pathlib import Path
 
 
@@ -17,7 +18,10 @@ class ProductContractTests(unittest.TestCase):
         self.assertEqual("gar-stream-rx", app["id"])
         self.assertEqual("luckfox-rk3506", artifact["target"])
         self.assertTrue((ROOT / "scripts/target/package.sh").is_file())
-        binding = json.loads((ROOT / "hardware/binding.json").read_text(encoding="utf-8"))
+        sys.path.insert(0, str(ROOT / 'sources/gar-tools/composition'))
+        from hardware_contract import from_manifest, derive
+        capabilities = json.loads((ROOT / 'sources/gar-tools/targets/luckfox-rk3506/hardware/capabilities.json').read_text())
+        _, binding = derive(from_manifest(ROOT), capabilities)
         self.assertEqual("gar-stream-rx", binding["product"])
         self.assertEqual("luckfox-rk3506", binding["target_id"])
 

@@ -39,7 +39,7 @@ clean:
 	rm -rf "$(ARTIFACT_ROOT)"
 
 check-target:
+	python3 tools/product.py validate
 	bash -n scripts/product-target-build.sh scripts/target/*.sh
 	python3 -m json.tool config/artifact.json >/dev/null
-	python3 -m json.tool hardware/binding.json >/dev/null
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_product_contract.py' -v

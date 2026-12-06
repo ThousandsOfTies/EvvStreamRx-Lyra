@@ -13,10 +13,7 @@ case "${mode}" in
 esac
 
 if [[ "${GAR_RK3506_SDK_CONTAINER:-0}" != 1 ]]; then
-  if [[ -f "${repo_root}/config/rk3506-sdk.env" ]]; then
-    # shellcheck disable=SC1091
-    source "${repo_root}/config/rk3506-sdk.env"
-  fi
+  source "${repo_root}/scripts/target/board-env.sh"
   sdk_root="${RK3506_SDK_ROOT:-${LUCKFOX_LYRA_SDK_ROOT:-}}"
   if [[ -z "${sdk_root}" || ! -x "${sdk_root}/build.sh" ]]; then
     echo "RK3506 SDK working tree is not configured." >&2
@@ -48,6 +45,7 @@ if [[ "${GAR_RK3506_SDK_CONTAINER:-0}" != 1 ]]; then
     --env USER=builder \
     --env FORCE_UNSAFE_CONFIGURE=1 \
     --env GAR_RK3506_SDK_CONTAINER=1 \
+    --env "GAR_RK3506_DEFCONFIG=${GAR_RK3506_DEFCONFIG}" \
     --mount "type=bind,src=${sdk_root},dst=/sdk" \
     --mount "type=bind,src=${repo_root},dst=/gar,readonly" \
     "${image}" \
@@ -55,14 +53,15 @@ if [[ "${GAR_RK3506_SDK_CONTAINER:-0}" != 1 ]]; then
 fi
 
 cd /sdk
-buildroot_output=/sdk/buildroot/output/rockchip_rk3506_luckfox
+source /gar/scripts/target/board-env.sh
+buildroot_output="/sdk/${GAR_BOARD_BUILDROOT_OUTPUT}"
 config_file="${buildroot_output}/.config"
 
-defconfig="${GAR_RK3506_DEFCONFIG:-luckfox_lyra_plus_buildroot_spinand_defconfig}"
+defconfig="${GAR_RK3506_DEFCONFIG}"
 ./build.sh "${defconfig}"
 make -C buildroot \
   O="${buildroot_output}" \
-  rockchip_rk3506_luckfox_defconfig
+  "${GAR_BOARD_BUILDROOT_DEFCONFIG}"
 
 # The exported WSL SDK does not always carry a usable .repo Git checkout.
 # RKADK's CMake version helper only generates version.h when it sees .git, so

@@ -1,0 +1,8 @@
+id,kind,component_id,runtime_name,component_pins,required_drivers,voltage_v,min_speed_hz
+display,spi,ili9341_lcd,ili9341_lcd,SDI:MOSI;SDO:MISO;SCK:SCLK;CS:CS0,spidev,3.3,10000000
+lcd-dc,gpio,ili9341_lcd,lcd_dc,DC,gpio-cdev,3.3,
+lcd-rst,gpio,ili9341_lcd,lcd_rst,RST,gpio-cdev,3.3,
+encoder-a,gpio,ky040_encoder,encoder_a,A,gpio-cdev,3.3,
+encoder-b,gpio,ky040_encoder,encoder_b,B,gpio-cdev,3.3,
+encoder-switch,gpio,ky040_encoder,encoder_sw,SW,gpio-cdev,3.3,
+network,network,eth_uplink,,RJ45,linux-netdev,,

@@ -42,6 +42,7 @@ if [[ "${target}" != "luckfox-rk3506" ]]; then
   echo "select Luckfox Lyra Plus (luckfox-rk3506) in gar setup" >&2
   exit 1
 fi
+source "${repo_root}/scripts/target/board-env.sh"
 if [[ ! -x "${builder}" ]]; then
   echo "RK3506 target builder is not executable: ${builder}" >&2
   exit 1
@@ -64,6 +65,7 @@ if [[ ! -f "${staging_dir}/gar-stream-rx" ]]; then
   exit 1
 fi
 chmod 0755 "${staging_dir}/gar-stream-rx"
+python3 "${repo_root}/tools/product.py" stage-board --artifact-root "${artifact_root}" --output "${staging_dir}/board"
 install -m 0755 "${target_configurer}" "${staging_dir}/configure-target"
 install -m 0644 "${spi_overlay}" "${staging_dir}/rk3506-gar-stream-rx-spi0-overlay.dts"
 
@@ -92,50 +94,21 @@ if [ -n "$missing" ]; then
     exit 2
 fi
 
-export GAR_GPIO_CHIP="${GAR_GPIO_CHIP:-/dev/gpiochip0}"
-export GAR_ENC_DEBOUNCE_US="${GAR_ENC_DEBOUNCE_US:-1000}"
-export GAR_SPI_DEVICE="${GAR_SPI_DEVICE:-/dev/spidev0.0}"
-export GAR_SPI_MAX_HZ="${GAR_SPI_MAX_HZ:-10000000}"
+export GAR_GPIO_CHIP GAR_ENC_DEBOUNCE_US GAR_SPI_DEVICE GAR_SPI_MAX_HZ
 export GAR_STREAM_DISCOVERY_PORT="${GAR_STREAM_DISCOVERY_PORT:-5601}"
 export GAR_STREAM_RX_PORT="${GAR_STREAM_RX_PORT:-5600}"
 
 app_dir=$(CDPATH= cd "$(dirname "$0")" && pwd)
 
-# RK3506 RM_IO remapping is restored on every boot. SPI0 uses RM_IO7/6/5/4
-# for CLK/MOSI/MISO/CS; LCD control and KY-040 lines stay in GPIO mode.
-if command -v iomux >/dev/null 2>&1; then
-    iomux 0 7 82 >/dev/null
-    iomux 0 6 83 >/dev/null
-    iomux 0 5 84 >/dev/null
-    iomux 0 4 85 >/dev/null
-    for gpio in 2 3 8 9 10; do
-        iomux 0 "$gpio" 0 >/dev/null
-    done
-fi
-
-# The stock Lyra Plus 6.1.84 image omits the standard Rockchip SPI and spidev
-# drivers. Keep them application-owned so no kernel/rootfs image replacement is
-# required. A future image with built-in drivers simply skips this block.
-if [ ! -e "$GAR_SPI_DEVICE" ]; then
-    kernel_release=$(uname -r)
-    module_dir="$app_dir/modules/$kernel_release"
-    [ -d "$module_dir" ] || {
-        echo "gar-stream-rx: no SPI modules for target kernel $kernel_release" >&2
-        exit 11
-    }
-    if ! grep -q '^spi_rockchip ' /proc/modules; then
-        insmod "$module_dir/spi-rockchip.ko"
-    fi
-    if ! grep -q '^spidev ' /proc/modules; then
-        insmod "$module_dir/spidev.ko"
-    fi
-    # Device creation is synchronous, but leave udev one short grace period.
-    [ -e "$GAR_SPI_DEVICE" ] || sleep 1
-fi
-[ -e "$GAR_SPI_DEVICE" ] || {
-    echo "gar-stream-rx: $GAR_SPI_DEVICE is unavailable after loading the SPI modules" >&2
-    exit 11
+# Board capability/routing comes from the pinned, packaged profile.
+. "$app_dir/board/profile.env"
+[ "$GAR_SPI_DEVICE" = "$GAR_BOARD_SPI_DEVICE" ] || {
+    echo "SPI device is outside the packaged board profile: $GAR_SPI_DEVICE" >&2
+    exit 2
 }
+"$app_dir/board/prepare-spi.sh" "$app_dir/modules" \
+    "$GAR_LCD_DC_GPIO" "$GAR_LCD_RST_GPIO" \
+    "$GAR_ENC_CLK_GPIO" "$GAR_ENC_DT_GPIO" "$GAR_ENC_SW_GPIO"
 
 export LD_LIBRARY_PATH="$app_dir/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export GST_PLUGIN_SYSTEM_PATH_1_0=
@@ -147,26 +120,24 @@ export FONTCONFIG_PATH="$app_dir/share/fonts"
 export XDG_CACHE_HOME=/tmp/gar-stream-rx-cache
 exec "$app_dir/gar-stream-rx"
 EOF
-chmod 0755 "${staging_dir}/run"
-
-cat >"${staging_dir}/gar-stream-rx.env.example" <<'EOF'
-# Copy to /etc/gar/gar-stream-rx.env and replace the GPIO offsets with values
-# documented for the Luckfox Lyra Plus header wiring.
-GAR_GPIO_CHIP=/dev/gpiochip0
-GAR_ENC_DEBOUNCE_US=1000
-GAR_SPI_DEVICE=/dev/spidev0.0
-GAR_SPI_MAX_HZ=10000000
-GAR_LCD_DC_GPIO=3
-GAR_LCD_RST_GPIO=2
-GAR_ENC_CLK_GPIO=8
-GAR_ENC_DT_GPIO=9
-GAR_ENC_SW_GPIO=10
-
-# Usually no network address is required on one LAN. For routed networks only:
-# GAR_STREAM_DISCOVERY_PEERS=192.0.2.10
-GAR_STREAM_DISCOVERY_PORT=5601
-GAR_STREAM_RX_PORT=5600
+mv "${staging_dir}/run" "${staging_dir}/run-configured"
+cp -a "${repo_root}/hardware" "${staging_dir}/hardware"
+cp -a "${repo_root}/sources/gar-tools/targets/linux-device/runtime/hardware-csv" "${staging_dir}/hardware-csv"
+cat >"${staging_dir}/run" <<'EOF'
+#!/bin/sh
+set -eu
+app_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ -r /etc/gar/gar-stream-rx.env ]; then
+    set -a
+    . /etc/gar/gar-stream-rx.env
+    set +a
+fi
+exec /bin/sh "$app_dir/hardware-csv/hardware-run.sh" "$app_dir/hardware" /bin/sh "$app_dir/run-configured" "$@"
 EOF
+chmod 0755 "${staging_dir}/run" "${staging_dir}/run-configured"
+
+# Optional overrides are examples derived from the same authored CSV, not a second wiring table.
+python3 "${repo_root}/tools/product.py" runtime-environment > "${staging_dir}/gar-stream-rx.env.example"
 
 python3 - "${manifest_staging}" "${target}" "${deploy_dest}" <<'PY'
 from __future__ import annotations

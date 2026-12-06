@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "id": "gar-stream-rx-lyra",
+  "components": {
+    "application": "sources/gar-stream-rx",
+    "tools": "sources/gar-tools",
+    "board": "sources/board-lyra-plus"
+  },
+  "board_profile": "buildroot-spinand",
+  "hardware": {
+    "simulation": "hardware",
+    "physical": "hardware",
+    "contract": {
+      "components": "hardware/components.csv",
+      "connections": "hardware/connections.csv",
+      "interfaces": "hardware/interfaces.csv",
+      "board_component": "luckfox_rk3506",
+      "product": "gar-stream-rx"
+    }
+  },
+  "build": {
+    "backend": "native-cmake-gstreamer",
+    "recipes": {
+      "target_app": {
+        "commands": [
+          [
+            "bash",
+            "scripts/target/package.sh"
+          ]
+        ],
+        "clean_commands": [
+          [
+            "bash",
+            "scripts/target/package.sh",
+            "clean"
+          ]
+        ],
+        "environment": {
+          "GAR_TARGET": "luckfox-rk3506",
+          "GAR_TARGET_ARTIFACT_MANIFEST": "{root}/config/artifact.json"
+        }
+      },
+      "sim_app": {
+        "commands": [
+          [
+            "bash",
+            "scripts/product-sim-build.sh"
+          ]
+        ],
+        "clean_commands": [
+          [
+            "bash",
+            "scripts/product-sim-build.sh",
+            "clean"
+          ]
+        ]
+      }
+    }
+  },
+  "deployment": {
+    "manager": "gar-target",
+    "application_id": "gar-stream-rx"
+  },
+  "launch": {
+    "hardware_environment_csv": "hardware/environment.csv"
+  },
+  "evv": {
+    "validator": "tools/product.py",
+    "target_build": "scripts/product-target-build.sh",
+    "simulation_build": "scripts/product-sim-build.sh"
+  }
+}

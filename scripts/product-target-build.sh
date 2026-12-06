@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
-# Fixed Luckfox RK3506 target entrypoint; this repository has no target selector.
+# Compatibility alias; GAR selects product.json through the pinned engine.
 set -euo pipefail
-
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-if [[ -n "${GAR_TARGET:-}" && "$GAR_TARGET" != luckfox-rk3506 ]]; then
-  echo "GarStreamRx has fixed target luckfox-rk3506, not $GAR_TARGET" >&2
-  exit 2
-fi
-export GAR_TARGET=luckfox-rk3506
-export GAR_TARGET_ARTIFACT_MANIFEST="${repo_root}/config/artifact.json"
-exec "${repo_root}/scripts/target/package.sh" "$@"
+case "${1:-}" in
+  '') [[ "$#" -eq 0 ]] || exit 2; extra=() ;;
+  clean) [[ "$#" -eq 1 ]] || exit 2; extra=(--clean) ;;
+  *) echo "usage: $0 [clean]" >&2; exit 2 ;;
+esac
+exec python3 "${repo_root}/sources/gar-tools/composition/cli.py" --root "$repo_root" artifact --kind target_app "${extra[@]}"

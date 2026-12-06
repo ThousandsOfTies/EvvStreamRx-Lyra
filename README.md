@@ -1,27 +1,58 @@
-# GarStreamRx
+# GarStreamRx-Lyra
 
 `gar-stream-rx` applicationと `luckfox-rk3506` 物理targetを固定した独立Product
 repositoryです。Codespaces/devcontainer設定、Product固有hardware、build hook、
 固定artifact契約を同じrepositoryで管理します。別の物理targetは別Product
 repositoryとして作成します。
 
-## Layout
+## Components
+
+Luckfox **Lyra Plus (RK3506G2)** 専用です。Lyra Zero W ではありません。
+`product.json` が3つの独立したリポジトリとboard profileを選択します。
 
 ```text
-GarStreamRx/
-  .devcontainer/
-  config/
-    common.env
-    artifact-manifest.example.json
-    product.env.example
-  Makefile
-  scripts/
-    bootstrap.sh
-    setup-common.sh
-    setup-product-branch.sh
-    product-sim-build.sh.example
-  artifacts/             # generated output, ignored
+GarStreamRx/                       # existing local directory; GitHub: GarStreamRx-Lyra
+  product.json                     # Product composition / existing build hooks
+  sources/
+    gar-stream-rx/                 # application: native C++ receiver / GStreamer
+    gar-tools/                     # shared GAR lifecycle and simulation tools
+    board-lyra-plus/                # gar-board-lyra-plus: board / OS / SDK / SPI drivers
+  hardware/                        # Product wiring and simulator logical GPIOs
+  scripts/target/                   # GStreamer build, runtime closure and packaging
+  tools/product.py                 # offline composition validation / board adapter
+  config/rk3506-sdk.env             # local SDK location, ignored
+  artifacts/                       # generated output, ignored
 ```
+
+Board repository:
+[gar-board-lyra-plus](https://github.com/ThousandsOfTies/gar-board-lyra-plus).
+The Product pins its commit as a Git submodule, alongside application/tools.
+
+```bash
+git submodule update --init --recursive
+python3 tools/product.py describe
+python3 tools/product.py validate
+```
+
+これらのコマンドはSDKや実機への接続なしで検査できます。GPIO/SPIの資源範囲、
+header pin、application/targetの対応を検査し、Lyra Zero Wやsimulator用GPIOの
+実機指定を拒否します。実機の接続設定や秘密情報は検査結果に出力しません。
+
+Board側はOS/ABI、SDK内のcompiler/sysroot配置、CMake toolchain、SPIのRM_IO設定と
+kernel module builderを所有します。Product側はLCD/エンコーダーの役割と配線、
+GStreamer機能、必要な共有ライブラリ、Device Tree変更とartifact包装を所有します。
+GARの接続・配置・起動管理は引き続きgar-toolsにあります。
+
+`gar target build` → Product hook → board profile参照 → 既存native C++ build、
+という流れです。SPI準備helperと使用したprofileを実機artifactに同梱し、
+実機でGitHubやSDKを参照しません。SDK本体、ROM、built moduleはboard repoに含めません。
+共通compositionエンジンの汎用build/packageへは移していません。
+GStreamerのSDK/runtime closureを扱う既存hookを保持します。
+
+`hardware/*.csv` は実機・シミュレータが共通で読む正本です。
+検査用JSONだけをCSVから自動導出し、boardのresource inventoryと照合します。
+実機用boot設定の適用は従来の明示的なtarget操作でのみ行います。
+今回の分離について新しい実機試験はしていません。
 
 ## Setup
 
@@ -88,17 +119,16 @@ GAR 管理の一時的な runtime 設定であり、persistent target config
 
 ## GarStream hardware contract
 
-RXのdisplay、KY-040、network要件は `hardware/requirements.json`、Luckfox Lyra Plusの
-resourceとの対応は `hardware/binding.json` に追跡します。Target capability
+RXのdisplay、KY-040、network要件は `hardware/interfaces.csv`、Luckfox Lyra Plusの
+resourceとの対応は CSVから生成する検査用JSON に追跡します。Target capability
 を含めた3層を次で検査してから実機へ配置します。
 
 ```bash
-gar hw validate --workspace Local/GarStreamRx --binding hardware/binding.json --json
+gar hw validate --workspace Local/GarStreamRx --json
 ```
 
-simulatorのlegacy CSVは同じ `hardware/` にあり、KY-040=20/21/22、LCD DC/RST=23/24の
-device contractを保持します。これは実機GPIO offsetやSSH/IPをartifactに含めるものでは
-ありません。
+実機とシミュレータには同一の`hardware/*.csv`を同梱します。起動processが直接読み、
+仮想deviceも同じGPIO line・device pathを提供します。接続先SSH/IPは含めません。
 
 ## GarStream Golden scenario
 
@@ -253,7 +283,7 @@ skipされます。
 systemd、Python、simulation用GPIO/SPI deviceは実機へ配置しません。
 
 Application契約は`sources/gar-stream-rx/app.json`、固定artifact契約は
-`config/artifact.json`、Lyra配線は`hardware/binding.json`にあります。構成検査には
+`config/artifact.json`、Lyra配線はCSVから生成する検査用JSONにあります。構成検査には
 `make check-target`を使います。
 
 実機上の確認:
@@ -266,6 +296,6 @@ ssh luckfox-lyra 'tail -n 50 /var/log/gar/gar-stream-rx.log'
 ## Hardware / Target Pack boundary
 
 Rx固有のsimulation割当は`hardware/*.csv`、実機RK3506割当は
-`hardware/binding.json`、overlayと実機設定ロジックは`config/`と
+CSVから生成する検査用JSON、overlayと実機設定ロジックは`config/`と
 `scripts/`が所有します。一方、RK3506の能力、BusyBox provisioning、ILI9341の汎用
 device providerなどは他Productでも再利用できるため`gar-tools/targets`に残します。

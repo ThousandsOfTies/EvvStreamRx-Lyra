@@ -3,10 +3,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-if [[ -f "${repo_root}/config/rk3506-sdk.env" ]]; then
-  # shellcheck disable=SC1091
-  source "${repo_root}/config/rk3506-sdk.env"
-fi
+source "${repo_root}/scripts/target/board-env.sh"
 source_dir="${repo_root}/${GAR_TARGET_APP_DIR:-${GAR_SIM_APP_DIR:-sources/gar-stream-rx}}/native"
 output="${1:-${repo_root}/artifacts/native/rk3506/gar-stream-rx}"
 sdk_root="${RK3506_SDK_ROOT:-${LUCKFOX_LYRA_SDK_ROOT:-}}"
@@ -22,7 +19,7 @@ if [[ ! -f "${source_dir}/CMakeLists.txt" ]]; then
 fi
 
 if [[ -z "${buildroot_output}" && -n "${sdk_root}" ]]; then
-  buildroot_output="${sdk_root}/buildroot/output/rockchip_rk3506_luckfox"
+  buildroot_output="${sdk_root}/${GAR_BOARD_BUILDROOT_OUTPUT}"
 fi
 
 host_dir="${RK3506_HOST_DIR:-}"
@@ -30,12 +27,12 @@ toolchain_bin="${RK3506_TOOLCHAIN_BIN:-}"
 sysroot="${RK3506_SYSROOT:-}"
 runtime_root="${RK3506_RUNTIME_ROOT:-}"
 if [[ -n "${buildroot_output}" ]]; then
-  host_dir="${host_dir:-${buildroot_output}/host}"
+  host_dir="${host_dir:-${buildroot_output}/${GAR_BOARD_HOST_DIRECTORY}}"
   toolchain_bin="${toolchain_bin:-${host_dir}/bin}"
-  sysroot="${sysroot:-${host_dir}/arm-buildroot-linux-gnueabihf/sysroot}"
+  sysroot="${sysroot:-${host_dir}/${GAR_BOARD_SYSROOT}}"
   runtime_root="${runtime_root:-${buildroot_output}/target}"
 fi
-triple="${RK3506_TRIPLE:-arm-buildroot-linux-gnueabihf}"
+triple="${RK3506_TRIPLE}"
 
 if [[ -z "${toolchain_bin}" || -z "${sysroot}" ]]; then
   cat >&2 <<'EOF'
@@ -118,7 +115,7 @@ if [[ "${GAR_RX_DIRECT_BUILD:-0}" == 1 ]]; then
     exit 1
   fi
   cmake -S "${source_dir}" -B "${build_root}" -GNinja \
-    -DCMAKE_TOOLCHAIN_FILE="${repo_root}/config/rk3506-buildroot-toolchain.cmake" \
+    -DCMAKE_TOOLCHAIN_FILE="${GAR_BOARD_TOOLCHAIN_FILE}" \
     -DCMAKE_BUILD_TYPE=Release \
     -DPKG_CONFIG_EXECUTABLE="${pkg_config}" \
     -DBUILD_TESTING=OFF
@@ -158,7 +155,7 @@ else
     --env PKG_CONFIG_SYSROOT_DIR="${container_sysroot}" \
     --env PKG_CONFIG_LIBDIR="${container_sysroot}/usr/lib/pkgconfig:${container_sysroot}/usr/share/pkgconfig:${container_sysroot}/lib/pkgconfig" \
     --mount "type=bind,src=${source_dir},dst=/src,readonly" \
-    --mount "type=bind,src=${repo_root}/config/rk3506-buildroot-toolchain.cmake,dst=/toolchain.cmake,readonly" \
+    --mount "type=bind,src=${GAR_BOARD_TOOLCHAIN_FILE},dst=/toolchain.cmake,readonly" \
     --mount "type=bind,src=${host_dir},dst=/rk3506-host,readonly" \
     --mount "type=bind,src=${build_root},dst=/build" \
     "${image}" sh -eu -c '

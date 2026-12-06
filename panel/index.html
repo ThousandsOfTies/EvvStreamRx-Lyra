@@ -4,16 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>GarStreamRx simulator</title>
-    <script type="module" src="/components/bridge-status.js"></script>
-    <script type="module" src="/components/rotary-control.js"></script>
-    <script type="module" src="/components/ili9341-display.js"></script>
+    <script type="module" src="./studio.js"></script>
     <link rel="stylesheet" href="./panel.css">
   </head>
   <body>
     <main>
-      <header><div><p>GARSTREAM</p><h1>RX · Video receiver</h1></div><gar-bridge-status></gar-bridge-status></header>
+      <header><div><p>GARSTREAM</p><h1>RX · Video receiver</h1></div><gar-connection-status id="bridge-status" connected-label="● Bridge connected" disconnected-label="○ Bridge disconnected"></gar-connection-status></header>
       <p class="lead">The receiver's display and channel control. It is deployed and opened independently from GarStreamTx.</p>
-      <div class="grid"><gar-ili9341-display></gar-ili9341-display><gar-rotary-control></gar-rotary-control></div>
+      <div class="grid"><section class="display-part"><h2>ILI9341 · 320 × 240</h2><gar-display id="display" width="320" height="240" label="ILI9341 display"></gar-display></section><gar-rotary id="rotary"></gar-rotary></div>
     </main>
   </body>
 </html>

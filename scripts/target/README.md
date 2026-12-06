@@ -1,9 +1,14 @@
-# GarStreamRx Luckfox Lyra Plus target
+# GarStreamRx-Lyra target adapter
 
-This directory owns the RK3506 cross-build, runtime closure, SPI kernel
-modules, Product Device Tree overlay, target configuration, and artifact
-packaging for GarStreamRx. Reusable board lifecycle support remains in the
-`gar-tools` Target Pack.
+This Product adapter owns native GStreamer compilation/runtime dependency
+collection, Product wiring and SPI Device Tree overlay, and GAR artifact packaging.
+It fixes the target to Luckfox Lyra Plus (`luckfox-rk3506`).
 
-The top-level RK3506 scripts are compatibility dispatchers. New target work
-must be implemented in this capsule.
+`board-env.sh` obtains the selected profile from `product.json` through
+`tools/product.py`. The pinned `sources/board-lyra-plus` owns the CMake toolchain,
+SDK layout, SPI routing, kernel module builder and runtime SPI preparation helper.
+The helper and selected profile are copied into each target bundle. Hardware
+preparation is not run by describe/validate/build tests.
+
+The top-level RK3506 scripts remain compatibility dispatchers. Existing GAR
+transport, install/start/stop and simulation providers remain in gar-tools.

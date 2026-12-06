@@ -45,6 +45,8 @@ mkdir -p "${artifact_dir}"
 
 "${repo_root}/scripts/build-native-rx.sh" "${artifact_dir}/gar-stream-rx"
 cp -a "${repo_root}/panel" "${panel_dir}"
+cp -a "${repo_root}/hardware" "${artifact_dir}/hardware"
+cp -a "${tools_dir}/targets/linux-device/runtime/hardware-csv" "${artifact_dir}/hardware-csv"
 
 printf '%s\n' "${panel_dest}" > "${artifact_root}/files/panel-dir"
 
@@ -58,15 +60,7 @@ PartOf=gar-sim.target
 [Service]
 Type=simple
 WorkingDirectory=${deploy_dest}
-Environment=GAR_GPIO_CHIP=/dev/gpiochip0
 Environment=GAR_ENC_DEBOUNCE_US=0
-Environment=GAR_SPI_DEVICE=/dev/spidev0.0
-Environment=GAR_SPI_MAX_HZ=24000000
-Environment=GAR_LCD_DC_GPIO=23
-Environment=GAR_LCD_RST_GPIO=24
-Environment=GAR_ENC_CLK_GPIO=20
-Environment=GAR_ENC_DT_GPIO=21
-Environment=GAR_ENC_SW_GPIO=22
 Environment=GAR_STREAM_RECEIVER_ID=gar-stream-rx-sim
 Environment=GAR_STREAM_DISCOVERY_PORT=5601
 Environment=GAR_STREAM_RX_PORT=5600
@@ -78,7 +72,7 @@ Environment=GAR_STREAM_METRICS_PATH=/run/gar/metrics/gar-stream-rx.json
 # order, so a non-default link port takes precedence at runtime.
 EnvironmentFile=-/etc/gar/system/gar-stream-rx.env
 ExecStartPre=/bin/sh -c 'for n in \$(seq 1 50); do [ -S /run/gar/hw_sim.sock ] && exit 0; sleep 0.1; done; exit 1'
-ExecStart=${deploy_dest}/gar-stream-rx
+ExecStart=/bin/sh ${deploy_dest}/hardware-csv/hardware-run.sh ${deploy_dest}/hardware ${deploy_dest}/gar-stream-rx
 Restart=on-failure
 RestartSec=1
 EOF
@@ -103,8 +97,8 @@ deploy = payload.setdefault("deploy", {})
 deploy["app"] = {
     "files": [
         {
-            "src": "files/gar-stream-rx/gar-stream-rx",
-            "dest": f"{destination}/gar-stream-rx",
+            "src": "files/gar-stream-rx",
+            "dest": destination,
             "mode": "0755",
         },
         {"src": "files/panel", "dest": panel_destination},

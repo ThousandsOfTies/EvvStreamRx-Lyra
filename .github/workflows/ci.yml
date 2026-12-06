@@ -32,6 +32,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y file gcc-arm-linux-gnueabihf
+      - name: Validate the pinned board independently
+        run: |
+          python -m unittest discover -s sources/board-lyra-plus/tests -v
+          python tools/product.py validate
       - name: Run parent tests and shell syntax checks
         run: |
           python -m unittest discover -s tests -v
@@ -58,11 +62,12 @@ jobs:
       - name: Validate with GAR canonical contracts
         if: always()
         run: |
-          # GAR main still probes the former multi-target binding path.
-          # Keep that compatibility alias ephemeral; the Product owns one
-          # canonical binding at hardware/binding.json.
+          # Old GAR validators consume generated JSON; CSV remains the authored source.
+          python sources/gar-tools/composition/cli.py --root . hardware-contract \
+            --capabilities sources/gar-tools/targets/luckfox-rk3506/hardware/capabilities.json
           mkdir -p hardware/bindings
-          ln -s ../binding.json hardware/bindings/luckfox-rk3506.json
+          cp .gar/hardware-contract/requirements.json hardware/requirements.json
+          cp .gar/hardware-contract/binding.json hardware/bindings/luckfox-rk3506.json
           python _gar/.github/scripts/garstream-parent-validate.py \
             --gar-root _gar \
             --product-root . \
