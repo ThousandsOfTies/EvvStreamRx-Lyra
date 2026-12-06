@@ -1,4 +1,19 @@
-# GarStreamRx-Lyra
+# EvvStreamRx-Lyra
+
+## Embedded Workbench
+
+Clone this repository with its submodules and install the Embedded Workbench
+Python package in Linux or WSL. From the Product root:
+
+```sh
+evv product validate
+evv product build
+evv product build --for simulation
+```
+
+The simulation build and six receiver tests passed. Building for the physical target requires the RK3506 Buildroot SDK and its GStreamer sysroot. The build produces local artifacts.
+
+## GarStreamRx-Lyra
 
 `gar-stream-rx` applicationと `luckfox-rk3506` 物理targetを固定した独立Product
 repositoryです。Codespaces/devcontainer設定、Product固有hardware、build hook、
