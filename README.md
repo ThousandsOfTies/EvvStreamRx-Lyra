@@ -11,6 +11,11 @@ evv product build
 evv product build --for simulation
 ```
 
+ARM64 Linux / WSL でビルドすると、`artifacts/evv/simulation/` に成果物ができます。
+`gpio-sim` と CUSE が使えるゲストで、root の `evv product sim start` から
+[ローカル WebPanel](http://127.0.0.1:8797/) を開きます。確認は `evv product sim test`、
+終了は `evv product sim stop` です。App のネットワークは試験用のループバックに閉じます。
+
 The simulation build and six receiver tests passed. Building for the physical target requires the RK3506 Buildroot SDK and its GStreamer sysroot. The build produces local artifacts.
 
 ## GarStreamRx-Lyra
