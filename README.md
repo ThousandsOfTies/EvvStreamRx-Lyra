@@ -125,9 +125,9 @@ TX/RX を別 workspace のまま一つの simulation system として扱うと�
 追跡する topology を指定します。
 
 ```bash
-gar system build --file /path/to/GarStreamRx/gar-system.json --json
-gar system deploy --file /path/to/GarStreamRx/gar-system.json --json
-gar system start --file /path/to/GarStreamRx/gar-system.json --json
+gar system build --file /path/to/EvvStreamRx-Lyra/gar-system.json --json
+gar system deploy --file /path/to/EvvStreamRx-Lyra/gar-system.json --json
+gar system start --file /path/to/EvvStreamRx-Lyra/gar-system.json --json
 ```
 
 この topology は TX を先に build/deploy/start し、RX の discovery peer を TX の
@@ -189,7 +189,7 @@ git add -A
 git commit -m "Update product repo"
 git push
 
-cd path/to/GarStreamRx
+cd path/to/EvvStreamRx-Lyra
 git add path/to/submodule
 git commit -m "Update product submodule pointer"
 git push
