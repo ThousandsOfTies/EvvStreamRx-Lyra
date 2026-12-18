@@ -13,14 +13,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class ProductContractTests(unittest.TestCase):
     def test_fixed_product_target_and_artifact(self) -> None:
-        app = json.loads(next((ROOT / "sources").glob("*/app.json")).read_text(encoding="utf-8"))
+        app = json.loads(next((ROOT / "repos").glob("*/app.json")).read_text(encoding="utf-8"))
         artifact = json.loads((ROOT / "config/artifact.json").read_text(encoding="utf-8"))
         self.assertEqual("gar-stream-rx", app["id"])
         self.assertEqual("luckfox-rk3506", artifact["target"])
         self.assertTrue((ROOT / "scripts/target/package.sh").is_file())
-        sys.path.insert(0, str(ROOT / 'sources/gar-tools/composition'))
+        sys.path.insert(0, str(ROOT / 'repos/tools/composition'))
         from hardware_contract import from_manifest, derive
-        capabilities = json.loads((ROOT / 'sources/gar-tools/targets/luckfox-rk3506/hardware/capabilities.json').read_text())
+        capabilities = json.loads((ROOT / 'repos/tools/targets/luckfox-rk3506/hardware/capabilities.json').read_text())
         _, binding = derive(from_manifest(ROOT), capabilities)
         self.assertEqual("gar-stream-rx", binding["product"])
         self.assertEqual("luckfox-rk3506", binding["target_id"])

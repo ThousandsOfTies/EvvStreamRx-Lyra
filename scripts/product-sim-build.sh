@@ -13,8 +13,8 @@ if [[ -f "${repo_root}/config/product.env" ]]; then
   source "${repo_root}/config/product.env"
 fi
 
-app_dir="${repo_root}/${GAR_SIM_APP_DIR:-sources/gar-stream-rx}"
-tools_dir="${repo_root}/${GAR_TOOLS_DIR:-sources/gar-tools}"
+app_dir="${repo_root}/${GAR_SIM_APP_DIR:-repos/app}"
+tools_dir="${repo_root}/${GAR_TOOLS_DIR:-repos/tools}"
 target="${GAR_SIM_TARGET:-luckfox-rk3506}"
 artifact_root="${repo_root}/${GAR_SIM_ARTIFACT_ROOT:-artifacts/from-codespace}"
 artifact_dir="${artifact_root}/files/gar-stream-rx"

@@ -18,9 +18,9 @@ ARM64 Linux / WSL でビルドすると、`artifacts/evv/simulation/` に成果�
 
 The simulation build and six receiver tests passed. Building for the physical target requires the RK3506 Buildroot SDK and its GStreamer sysroot. The build produces local artifacts.
 
-## GarStreamRx-Lyra
+## EvvStreamRx-Lyra
 
-`gar-stream-rx` applicationと `luckfox-rk3506` 物理targetを固定した独立Product
+`evv-app-stream-rx` applicationと `luckfox-rk3506` 物理targetを固定した独立Product
 repositoryです。Codespaces/devcontainer設定、Product固有hardware、build hook、
 固定artifact契約を同じrepositoryで管理します。別の物理targetは別Product
 repositoryとして作成します。
@@ -31,12 +31,12 @@ Luckfox **Lyra Plus (RK3506G2)** 専用です。Lyra Zero W ではありませ�
 `product.json` が3つの独立したリポジトリとboard profileを選択します。
 
 ```text
-GarStreamRx/                       # existing local directory; GitHub: GarStreamRx-Lyra
+EvvStreamRx-Lyra/                       # existing local directory; GitHub: EvvStreamRx-Lyra
   product.json                     # Product composition / existing build hooks
-  sources/
-    gar-stream-rx/                 # application: native C++ receiver / GStreamer
-    gar-tools/                     # shared GAR lifecycle and simulation tools
-    board-lyra-plus/                # gar-board-lyra-plus: board / OS / SDK / SPI drivers
+  repos/
+    app/                               # application: native C++ receiver / GStreamer
+    tools/                         # shared GAR lifecycle and simulation tools
+    board/                          # evv-board-lyra-plus: board / OS / SDK / SPI drivers
   hardware/                        # Product wiring and simulator logical GPIOs
   scripts/target/                   # GStreamer build, runtime closure and packaging
   tools/product.py                 # offline composition validation / board adapter
@@ -45,7 +45,7 @@ GarStreamRx/                       # existing local directory; GitHub: GarStream
 ```
 
 Board repository:
-[gar-board-lyra-plus](https://github.com/ThousandsOfTies/gar-board-lyra-plus).
+[evv-board-lyra-plus](https://github.com/ThousandsOfTies/evv-board-lyra-plus).
 The Product pins its commit as a Git submodule, alongside application/tools.
 
 ```bash
@@ -114,8 +114,8 @@ GaplessAgentRuntime です。製品 branch で simulation build が必要な場�
 `scripts/product-sim-build.sh.example` を `scripts/product-sim-build.sh` にコピーして
 アプリ固有の build コマンドを定義してください。GAR はその script を呼び出します。
 
-通常、製品 branch はアプリを `sources/<app>`、共有 simulation asset を
-`sources/gar-tools` に submodule として持ちます。template の `GAR_SIM_APP_DIR` と
+通常、製品 branch はアプリを `repos/app`、共有 simulation asset を
+`repos/tools` に submodule として持ちます。template の `GAR_SIM_APP_DIR` と
 `GAR_TOOLS_DIR` はその配置を参照し、アプリ側の command には
 `GAR_TOOLS_ROOT` として後者を渡せます。
 
@@ -176,7 +176,7 @@ scripts/product-build.sh
 scripts/product-artifacts.sh
 scripts/product-clean.sh
 scripts/product-sim-build.sh
-sources/* submodules
+repos/* submodules
 AGENTS.md
 ```
 
@@ -218,9 +218,9 @@ schema v2 provenanceとchecksumを`artifact-info.json`として追加するた�
 PlatformIO は Python 仮想環境 `~/.venvs/platformio` にインストールされ、
 `~/.bashrc` に PATH が追加されます。
 
-## GarStreamRx simulation
+## EvvStreamRx-Lyra simulation
 
-正式なRxアプリは`sources/gar-stream-rx/native/`のC++実装です。host-independentな
+正式なRxアプリは`repos/app/native/`のC++実装です。host-independentな
 state/PnPテストを実行した後、EC2用aarch64 ELFをクロスビルドしてartifactへ格納します。
 
 ```bash
@@ -247,9 +247,9 @@ Buildroot SDKのtoolchain/sysrootで別ビルドします。`product-target-buil
 `luckfox-rk3506`だけを受け付け、生成物がARM 32-bit ELFであることを検査するため、
 aarch64 simulation artifactを実機へ誤配布しません。
 
-## GarStreamRx physical target
+## EvvStreamRx-Lyra physical target
 
-最初にLuckfox SDKでrootfsを一度buildし、`sources/gar-stream-rx/README.md`に列挙した
+最初にLuckfox SDKでrootfsを一度buildし、`repos/app/README.md`に列挙した
 GStreamer packageをsysroot/target stagingへ生成します。target artifactは必要なruntime
 library、plugin、fontだけを同梱するため、実機rootfs全体の書き換えは不要です。SDKの場所と
 実機設定はGit管理しないlocal設定へ記入します。
@@ -285,13 +285,13 @@ gar target build --workspace Local/GarStreamRx
 gar target prepare --workspace Local/GarStreamRx
 
 # Targetの接続・GPIO設定は明示的に配置する
-gar target configure --workspace Local/GarStreamRx --app gar-stream-rx --file config/gar-stream-rx.target.env
+gar target configure --workspace Local/GarStreamRx --app evv-app-stream-rx --file config/gar-stream-rx.target.env
 
 gar target deploy --workspace Local/GarStreamRx
 ```
 
 `config/gar-stream-rx.target.env`はartifactへ自動で含めません。Target環境変数を変更する場合は
-`gar target configure --workspace Local/GarStreamRx --app gar-stream-rx --file config/gar-stream-rx.target.env`
+`gar target configure --workspace Local/GarStreamRx --app evv-app-stream-rx --file config/gar-stream-rx.target.env`
 を明示的に実行してください。通常のbuild/deployは既存のTarget
 `/etc/gar/gar-stream-rx.env`を保持します。`prepare`はBuildroot用の限定installerと
 BusyBox init templateだけを導入します。初回`deploy`は現在のboot DTBへSPI0/spidevだけを
@@ -302,7 +302,7 @@ BusyBox init templateだけを導入します。初回`deploy`は現在のboot D
 skipされます。
 systemd、Python、simulation用GPIO/SPI deviceは実機へ配置しません。
 
-Application契約は`sources/gar-stream-rx/app.json`、固定artifact契約は
+Application契約は`repos/app/app.json`、固定artifact契約は
 `config/artifact.json`、Lyra配線はCSVから生成する検査用JSONにあります。構成検査には
 `make check-target`を使います。
 
@@ -318,4 +318,4 @@ ssh luckfox-lyra 'tail -n 50 /var/log/gar/gar-stream-rx.log'
 Rx固有のsimulation割当は`hardware/*.csv`、実機RK3506割当は
 CSVから生成する検査用JSON、overlayと実機設定ロジックは`config/`と
 `scripts/`が所有します。一方、RK3506の能力、BusyBox provisioning、ILI9341の汎用
-device providerなどは他Productでも再利用できるため`gar-tools/targets`に残します。
+device providerなどは他Productでも再利用できるため`evv-tools/targets`に残します。

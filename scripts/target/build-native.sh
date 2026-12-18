@@ -4,7 +4,7 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "${repo_root}/scripts/target/board-env.sh"
-source_dir="${repo_root}/${GAR_TARGET_APP_DIR:-${GAR_SIM_APP_DIR:-sources/gar-stream-rx}}/native"
+source_dir="${repo_root}/${GAR_TARGET_APP_DIR:-${GAR_SIM_APP_DIR:-repos/app}}/native"
 output="${1:-${repo_root}/artifacts/native/rk3506/gar-stream-rx}"
 sdk_root="${RK3506_SDK_ROOT:-${LUCKFOX_LYRA_SDK_ROOT:-}}"
 buildroot_output="${RK3506_BUILDROOT_OUTPUT:-}"
@@ -111,7 +111,7 @@ if [[ "${GAR_RX_DIRECT_BUILD:-0}" == 1 ]]; then
   export PKG_CONFIG_LIBDIR="${sysroot}/usr/lib/pkgconfig:${sysroot}/usr/share/pkgconfig:${sysroot}/lib/pkgconfig"
   if ! "${pkg_config}" --exists gstreamer-1.0 gstreamer-app-1.0 glib-2.0; then
     echo "RK3506 sysroot is missing GStreamer/GLib development metadata." >&2
-    echo "Enable the packages documented in sources/gar-stream-rx/README.md and rebuild the SDK rootfs." >&2
+    echo "Enable the packages documented in repos/app/README.md and rebuild the SDK rootfs." >&2
     exit 1
   fi
   cmake -S "${source_dir}" -B "${build_root}" -GNinja \
@@ -161,7 +161,7 @@ else
     "${image}" sh -eu -c '
       if ! "$RK3506_PKG_CONFIG" --exists gstreamer-1.0 gstreamer-app-1.0 glib-2.0; then
         echo "RK3506 sysroot is missing GStreamer/GLib development metadata." >&2
-        echo "Enable the packages documented in sources/gar-stream-rx/README.md and rebuild the SDK rootfs." >&2
+        echo "Enable the packages documented in repos/app/README.md and rebuild the SDK rootfs." >&2
         exit 1
       fi
       cmake -S /src -B /build -GNinja \

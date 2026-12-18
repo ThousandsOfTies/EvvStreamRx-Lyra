@@ -1,4 +1,4 @@
-# GarStreamRx hardware contract
+# EvvStreamRx-Lyra hardware contract
 
 `components.csv`と`connections.csv`が部品と配線、`gpio.csv`と`spi.csv`がアプリの実行設定、
 `interfaces.csv`がdriver・電気的条件の正本です。手書きJSONは持ちません。

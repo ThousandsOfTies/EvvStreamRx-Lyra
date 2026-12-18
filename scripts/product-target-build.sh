@@ -7,4 +7,4 @@ case "${1:-}" in
   clean) [[ "$#" -eq 1 ]] || exit 2; extra=(--clean) ;;
   *) echo "usage: $0 [clean]" >&2; exit 2 ;;
 esac
-exec python3 "${repo_root}/sources/gar-tools/composition/cli.py" --root "$repo_root" artifact --kind target_app "${extra[@]}"
+exec python3 "${repo_root}/repos/tools/composition/cli.py" --root "$repo_root" artifact --kind target_app "${extra[@]}"

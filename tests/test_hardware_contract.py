@@ -13,7 +13,7 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 
 class HardwareContractTests(unittest.TestCase):
     def test_virtual_input_provider_reads_the_same_canonical_lines(self):
-        sys.path.insert(0, str(REPOSITORY_ROOT / 'sources/gar-tools/targets/linux-device/runtime/web-bridge'))
+        sys.path.insert(0, str(REPOSITORY_ROOT / 'repos/tools/targets/linux-device/runtime/web-bridge'))
         from hardware_config import load_hardware_config
         configuration = load_hardware_config(REPOSITORY_ROOT/'hardware')
         with (REPOSITORY_ROOT/'hardware/gpio.csv').open(newline='') as stream:
@@ -25,9 +25,9 @@ class HardwareContractTests(unittest.TestCase):
 
     def test_requirements_and_luckfox_binding_are_complete_and_neutral(self) -> None:
         hardware = REPOSITORY_ROOT / "hardware"
-        sys.path.insert(0, str(REPOSITORY_ROOT / 'sources/gar-tools/composition'))
+        sys.path.insert(0, str(REPOSITORY_ROOT / 'repos/tools/composition'))
         from hardware_contract import from_manifest, derive
-        capabilities = json.loads((REPOSITORY_ROOT / 'sources/gar-tools/targets/luckfox-rk3506/hardware/capabilities.json').read_text())
+        capabilities = json.loads((REPOSITORY_ROOT / 'repos/tools/targets/luckfox-rk3506/hardware/capabilities.json').read_text())
         requirements, binding = derive(from_manifest(REPOSITORY_ROOT), capabilities)
         self.assertFalse((hardware / 'binding.json').exists())
         self.assertFalse((hardware / 'requirements.json').exists())

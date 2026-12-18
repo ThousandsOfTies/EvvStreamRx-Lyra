@@ -14,20 +14,20 @@ spec.loader.exec_module(product)
 class BoardCompositionTests(unittest.TestCase):
     def fixture(self, root):
         shutil.copy2(ROOT / 'product.json', root)
-        for directory in ('config', 'hardware', 'sources/board-lyra-plus'):
+        for directory in ('config', 'hardware', 'repos/board'):
             shutil.copytree(ROOT / directory, root / directory,
                             ignore=shutil.ignore_patterns('.git', '__pycache__', '*.env'))
-        shutil.copytree(ROOT / 'sources/gar-tools/composition', root / 'sources/gar-tools/composition',
+        shutil.copytree(ROOT / 'repos/tools/composition', root / 'repos/tools/composition',
                         ignore=shutil.ignore_patterns('__pycache__'))
-        capability = 'sources/gar-tools/targets/luckfox-rk3506/hardware'
+        capability = 'repos/tools/targets/luckfox-rk3506/hardware'
         shutil.copytree(ROOT / capability, root / capability)
-        app = root / 'sources/gar-stream-rx'
+        app = root / 'repos/app'
         app.mkdir()
-        shutil.copy2(ROOT / 'sources/gar-stream-rx/app.json', app)
+        shutil.copy2(ROOT / 'repos/app/app.json', app)
 
     def test_describes_real_board_without_sdk_or_device(self):
         data, components, board, profile, mappings = product.load()
-        self.assertEqual('sources/board-lyra-plus', data['components']['board'])
+        self.assertEqual('repos/board', data['components']['board'])
         self.assertEqual('Luckfox Lyra Plus', board['name'])
         self.assertEqual('armv7l', profile['architecture'])
 
@@ -35,7 +35,7 @@ class BoardCompositionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.fixture(root)
-            path = root / 'sources/board-lyra-plus/board.json'
+            path = root / 'repos/board/board.json'
             original = path.read_text()
             data = json.loads(original)
             data['id'] = 'lyra-zero-w'
@@ -52,7 +52,7 @@ class BoardCompositionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.fixture(root)
-            path = root / 'sources/board-lyra-plus/profiles/buildroot-spinand.json'
+            path = root / 'repos/board/profiles/buildroot-spinand.json'
             profile = json.loads(path.read_text())
             profile['kernel']['release'] = '6.1.99'
             profile['spi'][0]['iomux_functions']['sclk'] = 99

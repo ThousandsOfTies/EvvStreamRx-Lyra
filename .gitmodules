@@ -1,11 +1,11 @@
-[submodule "sources/gar-stream-rx"]
-	path = sources/gar-stream-rx
-	url = https://github.com/ThousandsOfTies/gar-stream-rx
+[submodule "repos/app"]
+	path = repos/app
+	url = https://github.com/ThousandsOfTies/evv-app-stream-rx
 	branch = main
-[submodule "sources/gar-tools"]
-	path = sources/gar-tools
-	url = https://github.com/ThousandsOfTies/gar-tools
+[submodule "repos/tools"]
+	path = repos/tools
+	url = https://github.com/ThousandsOfTies/evv-tools
 	branch = main
-[submodule "sources/board-lyra-plus"]
-	path = sources/board-lyra-plus
-	url = https://github.com/ThousandsOfTies/gar-board-lyra-plus.git
+[submodule "repos/board"]
+	path = repos/board
+	url = https://github.com/ThousandsOfTies/evv-board-lyra-plus.git

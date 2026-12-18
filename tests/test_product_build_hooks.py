@@ -19,7 +19,7 @@ class ProductBuildHookTests(unittest.TestCase):
             (root / "scripts").mkdir()
             shutil.copy2(REPOSITORY_ROOT / "scripts/product-sim-env-build.sh", root / "scripts")
             (root / "Dockerfile").touch()
-            tools = root / "sources/gar-tools"
+            tools = root / "repos/tools"
             runtime = tools / "targets/linux-device/runtime"
             for name in ("Makefile", "i2c-stub/cuse_i2c", "ili9341-stub/cuse_spi_ili9341", "web-bridge/bridge.py"):
                 file = runtime / name
@@ -66,14 +66,14 @@ class ProductBuildHookTests(unittest.TestCase):
                 encoding="utf-8",
             )
             (root / "scripts" / "build-native-rx.sh").chmod(0o755)
-            (root / "sources/gar-stream-rx/native").mkdir(parents=True)
-            (root / "sources/gar-stream-rx/native/CMakeLists.txt").touch()
-            (root / "sources/gar-tools/targets/linux-device/runtime").mkdir(
+            (root / "repos/app/native").mkdir(parents=True)
+            (root / "repos/app/native/CMakeLists.txt").touch()
+            (root / "repos/tools/targets/linux-device/runtime").mkdir(
                 parents=True
             )
             shutil.copytree(REPOSITORY_ROOT / 'hardware', root / 'hardware')
-            shutil.copytree(REPOSITORY_ROOT / 'sources/gar-tools/targets/linux-device/runtime/hardware-csv',
-                            root / 'sources/gar-tools/targets/linux-device/runtime/hardware-csv')
+            shutil.copytree(REPOSITORY_ROOT / 'repos/tools/targets/linux-device/runtime/hardware-csv',
+                            root / 'repos/tools/targets/linux-device/runtime/hardware-csv')
             (root / "panel").mkdir()
 
             result = self._run(
@@ -135,13 +135,13 @@ class ProductBuildHookTests(unittest.TestCase):
             shutil.copytree(REPOSITORY_ROOT / "tools", root / "tools", ignore=shutil.ignore_patterns("__pycache__"))
             shutil.copy2(REPOSITORY_ROOT / "product.json", root)
             shutil.copytree(REPOSITORY_ROOT / "hardware", root / "hardware")
-            shutil.copytree(REPOSITORY_ROOT / "sources/board-lyra-plus", root / "sources/board-lyra-plus", ignore=shutil.ignore_patterns(".git", "__pycache__"))
+            shutil.copytree(REPOSITORY_ROOT / "repos/board", root / "repos/board", ignore=shutil.ignore_patterns(".git", "__pycache__"))
             for relative in ('composition','targets/luckfox-rk3506/hardware','targets/linux-device/runtime/hardware-csv'):
-                shutil.copytree(REPOSITORY_ROOT / 'sources/gar-tools' / relative, root / 'sources/gar-tools' / relative,
+                shutil.copytree(REPOSITORY_ROOT / 'repos/tools' / relative, root / 'repos/tools' / relative,
                                 ignore=shutil.ignore_patterns('__pycache__'))
-            app = root / "sources/gar-stream-rx"
+            app = root / "repos/app"
             app.mkdir()
-            shutil.copy2(REPOSITORY_ROOT / "sources/gar-stream-rx/app.json", app)
+            shutil.copy2(REPOSITORY_ROOT / "repos/app/app.json", app)
             (capsule / "configure-target").touch()
             (capsule / "configure-target").chmod(0o755)
             (capsule / "rk3506-gar-stream-rx-spi0-overlay.dts").touch()

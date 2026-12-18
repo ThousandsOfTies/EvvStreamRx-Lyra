@@ -4,7 +4,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-source_dir="${repo_root}/${GAR_SIM_APP_DIR:-sources/gar-stream-rx}/native"
+source_dir="${repo_root}/${GAR_SIM_APP_DIR:-repos/app}/native"
 image="${GAR_RX_BUILD_IMAGE:-gar-build-env:latest}"
 output="${1:-${repo_root}/artifacts/native/aarch64/gar-stream-rx}"
 

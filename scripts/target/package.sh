@@ -122,7 +122,7 @@ exec "$app_dir/gar-stream-rx"
 EOF
 mv "${staging_dir}/run" "${staging_dir}/run-configured"
 cp -a "${repo_root}/hardware" "${staging_dir}/hardware"
-cp -a "${repo_root}/sources/gar-tools/targets/linux-device/runtime/hardware-csv" "${staging_dir}/hardware-csv"
+cp -a "${repo_root}/repos/tools/targets/linux-device/runtime/hardware-csv" "${staging_dir}/hardware-csv"
 cat >"${staging_dir}/run" <<'EOF'
 #!/bin/sh
 set -eu

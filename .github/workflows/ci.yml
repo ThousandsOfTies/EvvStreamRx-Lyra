@@ -1,4 +1,4 @@
-name: GarStreamRx CI
+name: EvvStreamRx CI
 
 on:
   pull_request:
@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - name: Checkout GarStreamRx parent and pinned children
+      - name: Checkout EvvStreamRx parent and pinned children
         uses: actions/checkout@v7
         with:
           submodules: recursive
@@ -34,7 +34,7 @@ jobs:
           sudo apt-get install -y file gcc-arm-linux-gnueabihf
       - name: Validate the pinned board independently
         run: |
-          python -m unittest discover -s sources/board-lyra-plus/tests -v
+          python -m unittest discover -s repos/board/tests -v
           python tools/product.py validate
       - name: Run parent tests and shell syntax checks
         run: |
@@ -63,8 +63,8 @@ jobs:
         if: always()
         run: |
           # Old GAR validators consume generated JSON; CSV remains the authored source.
-          python sources/gar-tools/composition/cli.py --root . hardware-contract \
-            --capabilities sources/gar-tools/targets/luckfox-rk3506/hardware/capabilities.json
+          python repos/tools/composition/cli.py --root . hardware-contract \
+            --capabilities repos/tools/targets/luckfox-rk3506/hardware/capabilities.json
           mkdir -p hardware/bindings
           cp .gar/hardware-contract/requirements.json hardware/requirements.json
           cp .gar/hardware-contract/binding.json hardware/bindings/luckfox-rk3506.json

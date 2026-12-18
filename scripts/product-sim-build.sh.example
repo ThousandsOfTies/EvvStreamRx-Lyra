@@ -15,10 +15,10 @@ if [[ -f "${repo_root}/config/product.env" ]]; then
 fi
 
 # Product branches normally keep their application and the shared simulation
-# assets as submodules below sources/.  Override either path in product.env
+# assets as submodules below repos/.  Override either path in product.env
 # when a product uses a different layout.
-app_dir="${repo_root}/${GAR_SIM_APP_DIR:-sources/your-app}"
-tools_dir="${repo_root}/${GAR_TOOLS_DIR:-sources/gar-tools}"
+app_dir="${repo_root}/${GAR_SIM_APP_DIR:-repos/app}"
+tools_dir="${repo_root}/${GAR_TOOLS_DIR:-repos/tools}"
 
 if [[ ! -d "${app_dir}" || ! -d "${tools_dir}" ]]; then
   echo "missing simulation sources; run: git submodule update --init --recursive" >&2
@@ -28,7 +28,7 @@ fi
 product_sim_build() {
   # Replace this example with the application's simulation build command.
   # Pass GAR_TOOLS_ROOT="${tools_dir}" when the application's build supports
-  # it, so that it uses this branch's checked-out gar-tools revision.
+  # it, so that it uses this branch's checked-out evv-tools revision.
   #
   # Example:
   #   make -C "${app_dir}" sim-build GAR_TOOLS_ROOT="${tools_dir}"
