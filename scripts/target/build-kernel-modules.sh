@@ -7,5 +7,5 @@ if [[ "$#" -gt 1 ]]; then
   exit 2
 fi
 source "${repo_root}/scripts/target/board-env.sh"
-export RK3506_KERNEL_SOURCE="${RK3506_KERNEL_SOURCE:-${RK3506_SDK_ROOT:-${LUCKFOX_LYRA_SDK_ROOT:-}}/${GAR_BOARD_KERNEL_SOURCE}}"
-exec "${GAR_BOARD_ROOT}/scripts/build-kernel-modules.sh" "${1:-${repo_root}/artifacts/native/rk3506/modules}"
+export RK3506_KERNEL_SOURCE="${RK3506_KERNEL_SOURCE:-${RK3506_SDK_ROOT:-${LUCKFOX_LYRA_SDK_ROOT:-}}/${EVV_BOARD_KERNEL_SOURCE}}"
+exec "${EVV_BOARD_ROOT}/scripts/build-kernel-modules.sh" "${1:-${repo_root}/artifacts/native/rk3506/modules}"

@@ -15,12 +15,12 @@ fi
 
 app_dir="${repo_root}/${GAR_SIM_APP_DIR:-repos/app}"
 tools_dir="${repo_root}/${GAR_TOOLS_DIR:-repos/tools}"
-target="${GAR_SIM_TARGET:-luckfox-rk3506}"
-artifact_root="${repo_root}/${GAR_SIM_ARTIFACT_ROOT:-artifacts/from-codespace}"
+target="${EVV_SIM_TARGET:-luckfox-rk3506}"
+artifact_root="${repo_root}/${EVV_SIM_ARTIFACT_ROOT:-artifacts/from-codespace}"
 artifact_dir="${artifact_root}/files/gar-stream-rx"
 panel_dir="${artifact_root}/files/panel"
 panel_dest="/usr/local/share/gar/panels/gar-stream-rx"
-deploy_dest="${GAR_SIM_ARTIFACT_DEST:-/usr/local/lib/gar/apps/gar-stream-rx}"
+deploy_dest="${EVV_SIM_ARTIFACT_DEST:-/usr/local/lib/gar/apps/gar-stream-rx}"
 service_file="${artifact_root}/files/gar-sim-app.service"
 service_dest="/etc/systemd/system/gar-sim-app.service"
 
@@ -60,13 +60,13 @@ PartOf=gar-sim.target
 [Service]
 Type=simple
 WorkingDirectory=${deploy_dest}
-Environment=GAR_ENC_DEBOUNCE_US=0
-Environment=GAR_STREAM_RECEIVER_ID=gar-stream-rx-sim
-Environment=GAR_STREAM_DISCOVERY_PORT=5601
-Environment=GAR_STREAM_RX_PORT=5600
+Environment=EVV_ENC_DEBOUNCE_US=0
+Environment=EVV_STREAM_RECEIVER_ID=gar-stream-rx-sim
+Environment=EVV_STREAM_DISCOVERY_PORT=5601
+Environment=EVV_STREAM_RX_PORT=5600
 # The Bridge exposes this atomic application observation through its node
 # metrics endpoint.  The path is runtime-owned; it is not part of the artifact.
-Environment=GAR_STREAM_METRICS_PATH=/run/gar/metrics/gar-stream-rx.json
+Environment=EVV_STREAM_METRICS_PATH=/run/gar/metrics/gar-stream-rx.json
 # System topology values are materialised here by gar system deploy.  Keep
 # this after the static fallbacks: systemd applies assignments in declaration
 # order, so a non-default link port takes precedence at runtime.

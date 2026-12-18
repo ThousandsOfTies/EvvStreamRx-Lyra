@@ -9,7 +9,7 @@
       "role": "source",
       "environment": "sim",
       "runtime_env": {
-        "GAR_STREAM_DISCOVERY_PORT": {
+        "EVV_STREAM_DISCOVERY_PORT": {
           "link_port": "discovery"
         }
       }
@@ -21,13 +21,13 @@
       "role": "receiver",
       "environment": "sim",
       "runtime_env": {
-        "GAR_STREAM_DISCOVERY_PEERS": {
+        "EVV_STREAM_DISCOVERY_PEERS": {
           "node_private_ip": "tx"
         },
-        "GAR_STREAM_DISCOVERY_PORT": {
+        "EVV_STREAM_DISCOVERY_PORT": {
           "link_port": "discovery"
         },
-        "GAR_STREAM_RX_PORT": {
+        "EVV_STREAM_RX_PORT": {
           "link_port": "media"
         }
       }

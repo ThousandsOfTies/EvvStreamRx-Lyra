@@ -12,7 +12,7 @@ case "${mode}" in
     ;;
 esac
 
-if [[ "${GAR_RK3506_SDK_CONTAINER:-0}" != 1 ]]; then
+if [[ "${EVV_RK3506_SDK_CONTAINER:-0}" != 1 ]]; then
   source "${repo_root}/scripts/target/board-env.sh"
   sdk_root="${RK3506_SDK_ROOT:-${LUCKFOX_LYRA_SDK_ROOT:-}}"
   if [[ -z "${sdk_root}" || ! -x "${sdk_root}/build.sh" ]]; then
@@ -32,7 +32,7 @@ if [[ "${GAR_RK3506_SDK_CONTAINER:-0}" != 1 ]]; then
     exit 1
   }
 
-  image="${GAR_RK3506_SDK_IMAGE:-gar-rk3506-sdk:22.04}"
+  image="${EVV_RK3506_SDK_IMAGE:-gar-rk3506-sdk:22.04}"
   docker build \
     --build-arg "BUILDER_UID=$(id -u)" \
     --build-arg "BUILDER_GID=$(id -g)" \
@@ -44,8 +44,8 @@ if [[ "${GAR_RK3506_SDK_CONTAINER:-0}" != 1 ]]; then
     --env HOME=/home/builder \
     --env USER=builder \
     --env FORCE_UNSAFE_CONFIGURE=1 \
-    --env GAR_RK3506_SDK_CONTAINER=1 \
-    --env "GAR_RK3506_DEFCONFIG=${GAR_RK3506_DEFCONFIG}" \
+    --env EVV_RK3506_SDK_CONTAINER=1 \
+    --env "EVV_RK3506_DEFCONFIG=${EVV_RK3506_DEFCONFIG}" \
     --mount "type=bind,src=${sdk_root},dst=/sdk" \
     --mount "type=bind,src=${repo_root},dst=/gar,readonly" \
     "${image}" \
@@ -54,14 +54,14 @@ fi
 
 cd /sdk
 source /gar/scripts/target/board-env.sh
-buildroot_output="/sdk/${GAR_BOARD_BUILDROOT_OUTPUT}"
+buildroot_output="/sdk/${EVV_BOARD_BUILDROOT_OUTPUT}"
 config_file="${buildroot_output}/.config"
 
-defconfig="${GAR_RK3506_DEFCONFIG}"
+defconfig="${EVV_RK3506_DEFCONFIG}"
 ./build.sh "${defconfig}"
 make -C buildroot \
   O="${buildroot_output}" \
-  "${GAR_BOARD_BUILDROOT_DEFCONFIG}"
+  "${EVV_BOARD_BUILDROOT_DEFCONFIG}"
 
 # The exported WSL SDK does not always carry a usable .repo Git checkout.
 # RKADK's CMake version helper only generates version.h when it sees .git, so
@@ -171,15 +171,15 @@ fi
 unset LD_LIBRARY_PATH
 # The SDK's connectivity probe can reject an otherwise complete local dl/
 # cache. Keep it opt-in for this reproducible/offline preparation flow.
-if [[ "${GAR_RK3506_NETWORK_CHECK:-0}" != 1 ]]; then
+if [[ "${EVV_RK3506_NETWORK_CHECK:-0}" != 1 ]]; then
   sed -i 's/^RK_NETWORK_CHECK=y$/# RK_NETWORK_CHECK is not set/' /sdk/output/.config
 fi
 # This helper prepares the userspace SDK without building the kernel. Avoid the
 # optional debug-information copy that expects kernel/.config to exist.
-if [[ "${GAR_RK3506_ROOTFS_DEBUG_INFO:-0}" != 1 ]]; then
+if [[ "${EVV_RK3506_ROOTFS_DEBUG_INFO:-0}" != 1 ]]; then
   sed -i 's/^RK_ROOTFS_DEBUG_INFO=y$/# RK_ROOTFS_DEBUG_INFO is not set/' /sdk/output/.config
 fi
-if [[ "${GAR_RK3506_ROOTFS_LOGS:-0}" != 1 ]]; then
+if [[ "${EVV_RK3506_ROOTFS_LOGS:-0}" != 1 ]]; then
   sed -i 's/^RK_ROOTFS_GENERATE_LOGS=y$/# RK_ROOTFS_GENERATE_LOGS is not set/' /sdk/output/.config
 fi
 # Use Luckfox's wrapper even though the Buildroot configuration has already

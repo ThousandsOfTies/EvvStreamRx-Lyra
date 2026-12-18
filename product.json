@@ -37,7 +37,7 @@
         ],
         "environment": {
           "GAR_TARGET": "luckfox-rk3506",
-          "GAR_TARGET_ARTIFACT_MANIFEST": "{root}/config/artifact.json"
+          "EVV_TARGET_ARTIFACT_MANIFEST": "{root}/config/artifact.json"
         }
       },
       "sim_app": {

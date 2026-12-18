@@ -13,9 +13,9 @@ fi
 tools_dir="${repo_root}/${GAR_TOOLS_DIR:-repos/tools}"
 runtime_dir="${tools_dir}/targets/linux-device/runtime"
 dockerfile="${repo_root}/Dockerfile"
-image="${GAR_SIM_RUNTIME_BUILD_IMAGE:-gar-build-env-arm64-runtime}"
-target="${GAR_SIM_TARGET:-luckfox-rv1106}"
-artifact_root="${repo_root}/${GAR_SIM_ARTIFACT_ROOT:-artifacts/from-codespace}"
+image="${EVV_SIM_RUNTIME_BUILD_IMAGE:-gar-build-env-arm64-runtime}"
+target="${EVV_SIM_TARGET:-luckfox-rv1106}"
+artifact_root="${repo_root}/${EVV_SIM_ARTIFACT_ROOT:-artifacts/from-codespace}"
 files_dir="${artifact_root}/files"
 
 if [[ ! -f "${runtime_dir}/Makefile" || ! -f "${dockerfile}" ]]; then

@@ -37,10 +37,10 @@ class SystemTopologyTests(unittest.TestCase):
             {"id": "media", "protocol": "rtp/udp", "port": 5600, "from": "tx", "to": "rx"},
             links["media"],
         )
-        self.assertEqual({"node_private_ip": "tx"}, nodes["rx"]["runtime_env"]["GAR_STREAM_DISCOVERY_PEERS"])
-        self.assertEqual({"link_port": "discovery"}, nodes["rx"]["runtime_env"]["GAR_STREAM_DISCOVERY_PORT"])
-        self.assertEqual({"link_port": "media"}, nodes["rx"]["runtime_env"]["GAR_STREAM_RX_PORT"])
-        self.assertEqual({"link_port": "discovery"}, nodes["tx"]["runtime_env"]["GAR_STREAM_DISCOVERY_PORT"])
+        self.assertEqual({"node_private_ip": "tx"}, nodes["rx"]["runtime_env"]["EVV_STREAM_DISCOVERY_PEERS"])
+        self.assertEqual({"link_port": "discovery"}, nodes["rx"]["runtime_env"]["EVV_STREAM_DISCOVERY_PORT"])
+        self.assertEqual({"link_port": "media"}, nodes["rx"]["runtime_env"]["EVV_STREAM_RX_PORT"])
+        self.assertEqual({"link_port": "discovery"}, nodes["tx"]["runtime_env"]["EVV_STREAM_DISCOVERY_PORT"])
         self.assertEqual(["tx", "rx"], topology["order"])
 
         def walk(value: object) -> None:

@@ -90,29 +90,29 @@ def board_environment(root=ROOT):
     _, components, board, profile, _ = load(root)
     toolchain, kernel = profile["toolchain"], profile["kernel"]
     return {
-        "GAR_BOARD_ROOT": str(components["board"]),
-        "GAR_BOARD_ID": board["id"],
-        "GAR_BOARD_BUILDROOT_OUTPUT": toolchain["buildroot_output"],
-        "GAR_BOARD_SYSROOT": toolchain["sysroot"],
-        "GAR_BOARD_HOST_DIRECTORY": toolchain["host_directory"],
-        "GAR_BOARD_BUILDROOT_DEFCONFIG": toolchain["buildroot_defconfig"],
-        "GAR_BOARD_TOOLCHAIN_FILE": str(components["board"] / toolchain["cmake"]),
+        "EVV_BOARD_ROOT": str(components["board"]),
+        "EVV_BOARD_ID": board["id"],
+        "EVV_BOARD_BUILDROOT_OUTPUT": toolchain["buildroot_output"],
+        "EVV_BOARD_SYSROOT": toolchain["sysroot"],
+        "EVV_BOARD_HOST_DIRECTORY": toolchain["host_directory"],
+        "EVV_BOARD_BUILDROOT_DEFCONFIG": toolchain["buildroot_defconfig"],
+        "EVV_BOARD_TOOLCHAIN_FILE": str(components["board"] / toolchain["cmake"]),
         "RK3506_TRIPLE": toolchain["triple"],
-        "GAR_RK3506_DEFCONFIG": toolchain["sdk_defconfig"],
+        "EVV_RK3506_DEFCONFIG": toolchain["sdk_defconfig"],
         "RK3506_TARGET_KERNEL_RELEASE": kernel["release"],
         "RK3506_KERNEL_DEFCONFIG": kernel["defconfig"],
-        "GAR_BOARD_KERNEL_SOURCE": kernel["source_directory"],
-        "GAR_BOARD_SPI_MAX_HZ": str(profile["spi"][0]["max_speed_hz"]),
+        "EVV_BOARD_KERNEL_SOURCE": kernel["source_directory"],
+        "EVV_BOARD_SPI_MAX_HZ": str(profile["spi"][0]["max_speed_hz"]),
     }
 
 
 def runtime_environment(profile):
     spi = profile["spi"][0]
     return {
-        "GAR_BOARD_MODEL": profile["identity"]["model"],
-        "GAR_BOARD_SPI_DEVICE": spi["device"],
-        "GAR_BOARD_GPIO_LINES": " ".join(map(str, profile["gpio"][0]["lines"])),
-        "GAR_BOARD_SPI_IOMUX": " ".join(f"{spi['routing'][name]}:{function}"
+        "EVV_BOARD_MODEL": profile["identity"]["model"],
+        "EVV_BOARD_SPI_DEVICE": spi["device"],
+        "EVV_BOARD_GPIO_LINES": " ".join(map(str, profile["gpio"][0]["lines"])),
+        "EVV_BOARD_SPI_IOMUX": " ".join(f"{spi['routing'][name]}:{function}"
                                         for name, function in spi["iomux_functions"].items()),
     }
 
@@ -161,7 +161,7 @@ def main():
     elif args.action == "board-environment":
         for key, value in board_environment().items():
             # Preserve explicit SDK/toolchain overrides from machine-local config.
-            if key.startswith("GAR_BOARD_"):
+            if key.startswith("EVV_BOARD_"):
                 print(f"export {key}={shlex.quote(value)}")
             else:
                 print(f'if [ -z "${{{key}:-}}" ]; then export {key}={shlex.quote(value)}; fi')

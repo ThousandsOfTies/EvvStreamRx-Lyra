@@ -90,12 +90,12 @@ ensure_path_line() {
 }
 
 install_esp_idf() {
-  if [[ "${GAR_INSTALL_ESP_IDF:-1}" != "1" ]]; then
+  if [[ "${EVV_INSTALL_ESP_IDF:-1}" != "1" ]]; then
     return
   fi
 
-  local idf_path="${GAR_ESP_IDF_PATH:-${HOME}/esp-idf}"
-  local idf_version="${GAR_ESP_IDF_VERSION:-v5.3.1}"
+  local idf_path="${EVV_ESP_IDF_PATH:-${HOME}/esp-idf}"
+  local idf_version="${EVV_ESP_IDF_VERSION:-v5.3.1}"
 
   if [[ ! -d "${idf_path}" ]]; then
     echo "Installing ESP-IDF for ESP32..."
@@ -106,11 +106,11 @@ install_esp_idf() {
 }
 
 install_platformio() {
-  if [[ "${GAR_INSTALL_PLATFORMIO:-1}" != "1" ]]; then
+  if [[ "${EVV_INSTALL_PLATFORMIO:-1}" != "1" ]]; then
     return
   fi
 
-  local venv_path="${GAR_PLATFORMIO_VENV:-${HOME}/.venvs/platformio}"
+  local venv_path="${EVV_PLATFORMIO_VENV:-${HOME}/.venvs/platformio}"
   local bin_path="${HOME}/.local/bin"
   local path_line='export PATH="$HOME/.venvs/platformio/bin:$PATH"'
 

@@ -4,7 +4,7 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "${repo_root}/scripts/target/board-env.sh"
-source_dir="${repo_root}/${GAR_TARGET_APP_DIR:-${GAR_SIM_APP_DIR:-repos/app}}/native"
+source_dir="${repo_root}/${EVV_TARGET_APP_DIR:-${GAR_SIM_APP_DIR:-repos/app}}/native"
 output="${1:-${repo_root}/artifacts/native/rk3506/gar-stream-rx}"
 sdk_root="${RK3506_SDK_ROOT:-${LUCKFOX_LYRA_SDK_ROOT:-}}"
 buildroot_output="${RK3506_BUILDROOT_OUTPUT:-}"
@@ -19,7 +19,7 @@ if [[ ! -f "${source_dir}/CMakeLists.txt" ]]; then
 fi
 
 if [[ -z "${buildroot_output}" && -n "${sdk_root}" ]]; then
-  buildroot_output="${sdk_root}/${GAR_BOARD_BUILDROOT_OUTPUT}"
+  buildroot_output="${sdk_root}/${EVV_BOARD_BUILDROOT_OUTPUT}"
 fi
 
 host_dir="${RK3506_HOST_DIR:-}"
@@ -27,9 +27,9 @@ toolchain_bin="${RK3506_TOOLCHAIN_BIN:-}"
 sysroot="${RK3506_SYSROOT:-}"
 runtime_root="${RK3506_RUNTIME_ROOT:-}"
 if [[ -n "${buildroot_output}" ]]; then
-  host_dir="${host_dir:-${buildroot_output}/${GAR_BOARD_HOST_DIRECTORY}}"
+  host_dir="${host_dir:-${buildroot_output}/${EVV_BOARD_HOST_DIRECTORY}}"
   toolchain_bin="${toolchain_bin:-${host_dir}/bin}"
-  sysroot="${sysroot:-${host_dir}/${GAR_BOARD_SYSROOT}}"
+  sysroot="${sysroot:-${host_dir}/${EVV_BOARD_SYSROOT}}"
   runtime_root="${runtime_root:-${buildroot_output}/target}"
 fi
 triple="${RK3506_TRIPLE}"
@@ -99,7 +99,7 @@ trap 'rm -rf -- "${build_root}"' EXIT
 container_sysroot="/rk3506-host/${sysroot_relative}"
 container_pkg_config="/rk3506-host/bin/${pkg_config_name}"
 
-if [[ "${GAR_RX_DIRECT_BUILD:-0}" == 1 ]]; then
+if [[ "${EVV_RX_DIRECT_BUILD:-0}" == 1 ]]; then
   # DockerBuildEnvironment already provides a reproducible Linux build image.
   # A second Docker bind would expose /workspace only inside the outer
   # container, so the Windows Docker daemon could not resolve its source path.
@@ -115,7 +115,7 @@ if [[ "${GAR_RX_DIRECT_BUILD:-0}" == 1 ]]; then
     exit 1
   fi
   cmake -S "${source_dir}" -B "${build_root}" -GNinja \
-    -DCMAKE_TOOLCHAIN_FILE="${GAR_BOARD_TOOLCHAIN_FILE}" \
+    -DCMAKE_TOOLCHAIN_FILE="${EVV_BOARD_TOOLCHAIN_FILE}" \
     -DCMAKE_BUILD_TYPE=Release \
     -DPKG_CONFIG_EXECUTABLE="${pkg_config}" \
     -DBUILD_TESTING=OFF
@@ -143,7 +143,7 @@ else
       exit 1
       ;;
   esac
-  image="${GAR_RX_BUILD_IMAGE:-gar-build-env:latest}"
+  image="${EVV_RX_BUILD_IMAGE:-gar-build-env:latest}"
   docker build -t "${image}" "${repo_root}"
   docker run --rm \
     --user "$(id -u):$(id -g)" \
@@ -155,7 +155,7 @@ else
     --env PKG_CONFIG_SYSROOT_DIR="${container_sysroot}" \
     --env PKG_CONFIG_LIBDIR="${container_sysroot}/usr/lib/pkgconfig:${container_sysroot}/usr/share/pkgconfig:${container_sysroot}/lib/pkgconfig" \
     --mount "type=bind,src=${source_dir},dst=/src,readonly" \
-    --mount "type=bind,src=${GAR_BOARD_TOOLCHAIN_FILE},dst=/toolchain.cmake,readonly" \
+    --mount "type=bind,src=${EVV_BOARD_TOOLCHAIN_FILE},dst=/toolchain.cmake,readonly" \
     --mount "type=bind,src=${host_dir},dst=/rk3506-host,readonly" \
     --mount "type=bind,src=${build_root},dst=/build" \
     "${image}" sh -eu -c '

@@ -9,7 +9,7 @@ if [[ -f "${repo_root}/config/product.env" ]]; then
 fi
 
 target="${GAR_TARGET:-luckfox-rk3506}"
-artifact_root_setting="${GAR_TARGET_ARTIFACT_ROOT:-artifacts/from-codespace}"
+artifact_root_setting="${EVV_TARGET_ARTIFACT_ROOT:-artifacts/from-codespace}"
 if [[ "${artifact_root_setting}" == /* ]]; then
   artifact_root="${artifact_root_setting}"
 else
@@ -23,8 +23,8 @@ case "${artifact_root}" in
     ;;
 esac
 artifact_dir="${artifact_root}/files/gar-stream-rx"
-deploy_dest="${GAR_TARGET_ARTIFACT_DEST:-/opt/gar/apps/gar-stream-rx}"
-builder="${GAR_RX_TARGET_BUILDER:-${repo_root}/scripts/target/build-native.sh}"
+deploy_dest="${EVV_TARGET_ARTIFACT_DEST:-/opt/gar/apps/gar-stream-rx}"
+builder="${EVV_RX_TARGET_BUILDER:-${repo_root}/scripts/target/build-native.sh}"
 target_configurer="${repo_root}/scripts/target/configure-target"
 spi_overlay="${repo_root}/scripts/target/rk3506-gar-stream-rx-spi0-overlay.dts"
 
@@ -83,7 +83,7 @@ if [ -r "$env_file" ]; then
 fi
 
 missing=""
-for variable in GAR_LCD_DC_GPIO GAR_LCD_RST_GPIO GAR_ENC_CLK_GPIO GAR_ENC_DT_GPIO GAR_ENC_SW_GPIO; do
+for variable in EVV_LCD_DC_GPIO EVV_LCD_RST_GPIO EVV_ENC_CLK_GPIO EVV_ENC_DT_GPIO EVV_ENC_SW_GPIO; do
     eval "value=\${$variable:-}"
     if [ -z "$value" ]; then
         missing="$missing $variable"
@@ -94,21 +94,21 @@ if [ -n "$missing" ]; then
     exit 2
 fi
 
-export GAR_GPIO_CHIP GAR_ENC_DEBOUNCE_US GAR_SPI_DEVICE GAR_SPI_MAX_HZ
-export GAR_STREAM_DISCOVERY_PORT="${GAR_STREAM_DISCOVERY_PORT:-5601}"
-export GAR_STREAM_RX_PORT="${GAR_STREAM_RX_PORT:-5600}"
+export EVV_GPIO_CHIP EVV_ENC_DEBOUNCE_US EVV_SPI_DEVICE EVV_SPI_MAX_HZ
+export EVV_STREAM_DISCOVERY_PORT="${EVV_STREAM_DISCOVERY_PORT:-5601}"
+export EVV_STREAM_RX_PORT="${EVV_STREAM_RX_PORT:-5600}"
 
 app_dir=$(CDPATH= cd "$(dirname "$0")" && pwd)
 
 # Board capability/routing comes from the pinned, packaged profile.
 . "$app_dir/board/profile.env"
-[ "$GAR_SPI_DEVICE" = "$GAR_BOARD_SPI_DEVICE" ] || {
-    echo "SPI device is outside the packaged board profile: $GAR_SPI_DEVICE" >&2
+[ "$EVV_SPI_DEVICE" = "$EVV_BOARD_SPI_DEVICE" ] || {
+    echo "SPI device is outside the packaged board profile: $EVV_SPI_DEVICE" >&2
     exit 2
 }
 "$app_dir/board/prepare-spi.sh" "$app_dir/modules" \
-    "$GAR_LCD_DC_GPIO" "$GAR_LCD_RST_GPIO" \
-    "$GAR_ENC_CLK_GPIO" "$GAR_ENC_DT_GPIO" "$GAR_ENC_SW_GPIO"
+    "$EVV_LCD_DC_GPIO" "$EVV_LCD_RST_GPIO" \
+    "$EVV_ENC_CLK_GPIO" "$EVV_ENC_DT_GPIO" "$EVV_ENC_SW_GPIO"
 
 export LD_LIBRARY_PATH="$app_dir/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export GST_PLUGIN_SYSTEM_PATH_1_0=

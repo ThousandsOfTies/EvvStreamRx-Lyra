@@ -155,7 +155,7 @@ gar hw validate --workspace Local/GarStreamRx --json
 `scenarios/garstream_golden.json` はTX announce、RX discovery/lease、RTP frameとILI9341更新、
 KY-040の1 detent、EXIT、TX停止時の失効、再起動後の再接続を製品側で宣言します。assertionは
 短時間の収束をpollし、`cleanup` は途中のassertion失敗時を含めてTX serviceを起動状態へ戻します。
-各nodeの`GAR_STREAM_METRICS_PATH` はatomic JSONをBridgeのapplication metricへ渡します。Bridge
+各nodeの`EVV_STREAM_METRICS_PATH` はatomic JSONをBridgeのapplication metricへ渡します。Bridge
 URLやmachine-local peer/IPはscenarioへ保存せず、`gar system test`の実行時にsystem topologyから
 解決します。`frames.fps` は計測値、`configured_fps` は設定値です。RXの`drop_count`は
 `rtpjitterbuffer`のlost+late統計、TXの値は`videorate`が実際にdropしたframe数です。`latency_ms`は
@@ -238,7 +238,7 @@ GAR の CUSE SPI device がその書き込みを受け、Bridge を通じて Web
 TXはUDP 5601でSourceとして自己広告します。RXは検出したTXをチャンネル一覧として保持し、
 `SOURCE`メニューで選択されたTXへlease付き送信要求を返します。同一LANでは設定不要です。
 simulation artifactは接続情報を含みません。EC2のようにbroadcastが届かないnetworkでunicast
-queryを使う場合は、RX Target上で明示的に`GAR_STREAM_DISCOVERY_PEERS`を設定してください。
+queryを使う場合は、RX Target上で明示的に`EVV_STREAM_DISCOVERY_PEERS`を設定してください。
 
 EC2はaarch64、Luckfox Lyra Plusはarmv7lなので、同じCPUバイナリにはなりません。
 ソース、GStreamer pipeline、PnP、GPIO/SPI I/Fは共通にし、Lyra版だけはRK3506

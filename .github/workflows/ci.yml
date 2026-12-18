@@ -57,7 +57,7 @@ jobs:
           mkdir -p artifacts/ci
           bash scripts/product-sim-build.sh
           mv artifacts/from-codespace artifacts/ci/sim
-          GAR_RX_TARGET_BUILDER="$PWD/ci/rx-target-contract-builder.sh" bash scripts/product-target-build.sh
+          EVV_RX_TARGET_BUILDER="$PWD/ci/rx-target-contract-builder.sh" bash scripts/product-target-build.sh
           mv artifacts/from-codespace artifacts/ci/target
       - name: Validate with GAR canonical contracts
         if: always()

@@ -27,12 +27,12 @@ APP = OUTPUT / "files/gar-stream-rx"
 
 def target():
     subprocess.run(["bash", str(ROOT / "scripts/product-target-build.sh")],
-                   env=dict(os.environ, GAR_TARGET_ARTIFACT_ROOT="artifacts/evv/target"), check=True)
+                   env=dict(os.environ, EVV_TARGET_ARTIFACT_ROOT="artifacts/evv/target"), check=True)
 
 
 def build():
     subprocess.run(["bash", str(ROOT / "scripts/product-sim-build.sh")], env=dict(
-        os.environ, GAR_SIM_ARTIFACT_ROOT="artifacts/evv/simulation", EVV_RX_LOCAL_BUILD="1",
+        os.environ, EVV_SIM_ARTIFACT_ROOT="artifacts/evv/simulation", EVV_RX_LOCAL_BUILD="1",
     ), check=True)
     build_devices(TOOLS_RUNTIME, OUTPUT / "devices", HARDWARE)
 
@@ -49,8 +49,8 @@ def run():
         sim.launch(with_loopback_network([
             "/bin/sh", str(APP / "hardware-csv/hardware-run.sh"), str(sim.hardware), str(binary),
         ]), env={
-            "GAR_STREAM_RECEIVER_ID": "evv-stream-rx-sim",
-            "GAR_STREAM_METRICS_PATH": str(sim.directory / "gar-stream-rx.json"),
+            "EVV_STREAM_RECEIVER_ID": "evv-stream-rx-sim",
+            "EVV_STREAM_METRICS_PATH": str(sim.directory / "gar-stream-rx.json"),
         })
         sim.wait()
 

@@ -78,7 +78,7 @@ class ProductBuildHookTests(unittest.TestCase):
 
             result = self._run(
                 root / "scripts/product-sim-build.sh",
-                {"GAR_STREAM_DISCOVERY_PEERS": "192.0.2.10"},
+                {"EVV_STREAM_DISCOVERY_PEERS": "192.0.2.10"},
             )
 
             self.assertEqual(0, result.returncode, result.stderr)
@@ -89,25 +89,25 @@ class ProductBuildHookTests(unittest.TestCase):
             for name in ('gpio.csv', 'spi.csv', 'environment.csv', 'connections.csv'):
                 self.assertEqual((root/'hardware'/name).read_bytes(),(packaged/'hardware'/name).read_bytes())
             self.assertIn('/hardware-csv/hardware-run.sh',service)
-            self.assertNotIn('Environment=GAR_LCD_DC_GPIO=',service)
-            self.assertNotIn('Environment=GAR_ENC_CLK_GPIO=',service)
+            self.assertNotIn('Environment=EVV_LCD_DC_GPIO=',service)
+            self.assertNotIn('Environment=EVV_ENC_CLK_GPIO=',service)
             environment_file = "EnvironmentFile=-/etc/gar/system/gar-stream-rx.env"
             self.assertIn(environment_file, service)
             self.assertGreater(
                 service.index(environment_file),
-                service.index("Environment=GAR_STREAM_DISCOVERY_PORT=5601"),
+                service.index("Environment=EVV_STREAM_DISCOVERY_PORT=5601"),
                 "the GAR topology port must override the static fallback",
             )
             self.assertGreater(
                 service.index(environment_file),
-                service.index("Environment=GAR_STREAM_RX_PORT=5600"),
+                service.index("Environment=EVV_STREAM_RX_PORT=5600"),
                 "the GAR topology port must override the static fallback",
             )
-            self.assertNotIn("GAR_STREAM_DISCOVERY_PEERS", service)
+            self.assertNotIn("EVV_STREAM_DISCOVERY_PEERS", service)
             self.assertNotIn("/etc/gar/gar-stream-rx.env", service)
             self.assertNotIn("192.0.2.10", service)
             self.assertIn(
-                "Environment=GAR_STREAM_METRICS_PATH=/run/gar/metrics/gar-stream-rx.json",
+                "Environment=EVV_STREAM_METRICS_PATH=/run/gar/metrics/gar-stream-rx.json",
                 service,
             )
             manifest = json.loads(
@@ -148,7 +148,7 @@ class ProductBuildHookTests(unittest.TestCase):
             (root / "config").mkdir()
             shutil.copy2(REPOSITORY_ROOT / "config/artifact.json", root / "config")
             (root / "config/gar-stream-rx.target.env").write_text(
-                "GAR_STREAM_DISCOVERY_PEERS=192.0.2.10\n", encoding="utf-8"
+                "EVV_STREAM_DISCOVERY_PEERS=192.0.2.10\n", encoding="utf-8"
             )
             builder = root / "fake-builder.sh"
             builder.write_text('#!/bin/sh\nprintf binary > "$1"\n', encoding="utf-8")
@@ -156,7 +156,7 @@ class ProductBuildHookTests(unittest.TestCase):
 
             result = self._run(
                 capsule / "package.sh",
-                {"GAR_RX_TARGET_BUILDER": str(builder)},
+                {"EVV_RX_TARGET_BUILDER": str(builder)},
             )
 
             self.assertEqual(0, result.returncode, result.stderr)
@@ -181,7 +181,7 @@ class ProductBuildHookTests(unittest.TestCase):
             board = json.loads((packaged / "board/composition.json").read_text())
             self.assertEqual("lyra-plus", board["board"])
             self.assertTrue((packaged / "board/prepare-spi.sh").is_file())
-            self.assertIn("GAR_BOARD_SPI_IOMUX='7:82 6:83 5:84 4:85'", (packaged / "board/profile.env").read_text())
+            self.assertIn("EVV_BOARD_SPI_IOMUX='7:82 6:83 5:84 4:85'", (packaged / "board/profile.env").read_text())
             self.assertIn('"$app_dir/board/prepare-spi.sh"', (packaged / "run-configured").read_text())
 
 

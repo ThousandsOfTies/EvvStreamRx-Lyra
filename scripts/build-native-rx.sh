@@ -5,7 +5,7 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source_dir="${repo_root}/${GAR_SIM_APP_DIR:-repos/app}/native"
-image="${GAR_RX_BUILD_IMAGE:-gar-build-env:latest}"
+image="${EVV_RX_BUILD_IMAGE:-gar-build-env:latest}"
 output="${1:-${repo_root}/artifacts/native/aarch64/gar-stream-rx}"
 
 if [[ "$#" -gt 1 ]]; then
@@ -46,7 +46,7 @@ docker run --rm \
   --mount "type=bind,src=${build_root},dst=/build" \
   "${image}" sh -lc '
     cmake -S /src -B /build/host -GNinja \
-      -DGAR_RX_BUILD_APP=OFF \
+      -DEVV_RX_BUILD_APP=OFF \
       -DBUILD_TESTING=ON
     cmake --build /build/host
     ctest --test-dir /build/host --output-on-failure
