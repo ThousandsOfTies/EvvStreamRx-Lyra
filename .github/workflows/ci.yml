@@ -68,6 +68,10 @@ jobs:
           mkdir -p hardware/bindings
           cp .gar/hardware-contract/requirements.json hardware/requirements.json
           cp .gar/hardware-contract/binding.json hardware/bindings/luckfox-rk3506.json
+          # The upstream GAR validator still opens this fixed path. Use the
+          # actual tools checkout so it can verify both the commit and contracts.
+          mkdir sources
+          ln -s ../repos/tools sources/gar-tools
           python _gar/.github/scripts/garstream-parent-validate.py \
             --gar-root _gar \
             --product-root . \
